@@ -1,33 +1,31 @@
 #!/usr/bin/env python3
-"""Planet Earth v2.0 Patch Notes — make.fun entry.
+"""Planet Earth v2.0 Patch Notes - one line.
 
-Writes a single one-line patch note for Planet Earth v2.0 to
-/output/entry.txt, then validates it against the sealed gate:
-UTF-8 text, a single line, 1-180 characters, not only whitespace.
+Writes one patch-note line for Planet Earth v2.0 to /output/entry.txt.
 """
 
 import os
 
-ENTRY = (
-    "Fixed: the pedestrian crossing button now summons the green man; "
-    "previously it was a placebo with a 100% success rate at emotional support."
-)
-
+LINE = 'Fixed: the Moon now rises on schedule; previously it slipped 50 minutes later every day and blamed the tides.'
 
 def main() -> None:
-    text = ENTRY
-    # Gate checks (same rules as the sealed scorer).
-    assert text == text.strip() and text, "entry must be non-blank"
-    assert "\n" not in text and "\r" not in text, "entry must be one line"
-    assert 1 <= len(text) <= 180, "entry must be 1-180 characters"
-    raw = text.encode("utf-8")
-    assert raw.decode("utf-8") == text, "entry must be valid UTF-8"
-    assert text.strip(), "entry must not be only whitespace"
-
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
+    # Gate: /output/entry.txt must be UTF-8 text of 1-180 characters,
+    # not only white space. Fail loudly instead of shipping a bad entry.
+    text = LINE.strip()
+    if not 1 <= len(text) <= 180 or not text.strip():
+        raise SystemExit(f"entry line fails the gate: {len(text)} chars")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("entry line must be a single line")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(text)
-
+    # Read back and verify: the grader reads these exact bytes.
+    with open(path, "rb") as f:
+        written = f.read().decode("utf-8")
+    if written != text:
+        raise SystemExit("entry.txt round-trip mismatch")
 
 if __name__ == "__main__":
     main()

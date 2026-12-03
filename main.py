@@ -10,7 +10,7 @@ import os
 
 ENTRY = (
     "Fixed: the pedestrian crossing button now summons the green man; "
-    "previously provided emotional support only."
+    "previously it was a placebo with a 100% success rate at emotional support."
 )
 
 

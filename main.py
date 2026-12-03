@@ -16,6 +16,8 @@ def main() -> None:
         raise SystemExit(f"entry line fails the gate: {len(text)} chars")
     if "\n" in text or "\r" in text:
         raise SystemExit("entry line must be a single line")
+    if not text.startswith("Fixed:"):
+        raise SystemExit("patch-note line must start with 'Fixed:'")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
